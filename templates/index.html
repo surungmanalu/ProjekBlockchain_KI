@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChainGrade — Sistem Penilaian Mahasiswa Berbasis Blockchain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <!-- Ambient Glassmorphism Background Orbs -->
+  <div class="bg-orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">⛓️</div>
+        <div>
+          <h1>ChainGrade</h1>
+          <p>Sistem Pencatatan &amp; Verifikasi Nilai Mahasiswa Berbasis Blockchain</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="global-status-pill" class="status-pill status-valid">Memuat status...</span>
+        <button id="btn-validate-top" class="btn btn-outline btn-sm" title="Validasi ulang seluruh rantai">
+          🔍 Validasi Rantai
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Alert Banner jika terjadi Tampering -->
+    <div id="tamper-alert-banner" class="alert-banner hidden">
+      <div>
+        <strong>⚠️ PERINGATAN KEAMANAN: INTEGRITAS BLOCKCHAIN RUSAK!</strong>
+        <p id="tamper-alert-detail"></p>
+      </div>
+      <button id="btn-restore-banner" class="btn btn-light btn-sm">♻️ Pulihkan Data Asli</button>
+    </div>
+
+    <!-- KPI Cards -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">Total Blok</span>
+        <strong id="stat-total-blocks" class="stat-value">0</strong>
+        <span class="stat-sub">Termasuk Genesis Block</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Data Nilai Tercatat</span>
+        <strong id="stat-total-grades" class="stat-value">0</strong>
+        <span class="stat-sub">Tersimpan permanen di rantai</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Algoritma Keamanan</span>
+        <strong class="stat-value">SHA-256</strong>
+        <span id="stat-difficulty" class="stat-sub">Proof of Work (Difficulty: 3)</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Status Integritas</span>
+        <strong id="stat-integrity" class="stat-value text-success">VALID</strong>
+        <span id="stat-integrity-sub" class="stat-sub">Semua hash &amp; tautan cocok</span>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="tab-grades">📝 Input &amp; Daftar Nilai</button>
+      <button class="tab-btn" data-tab="tab-verify">✅ Verifikasi Transkrip</button>
+      <button class="tab-btn" data-tab="tab-explorer">⛓️ Blockchain Explorer</button>
+      <button class="tab-btn" data-tab="tab-tamper">🛡️ Simulasi Serangan (Demo)</button>
+    </nav>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- TAB 1: Input & Daftar Nilai -->
+    <section id="tab-grades" class="tab-panel active">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <h2>Input Nilai Mahasiswa (Mining Blok Baru)</h2>
+            <p class="muted">Setiap nilai yang disimpan akan di-hash (SHA-256) dan di-mining menjadi blok baru.</p>
+          </div>
+          <form id="grade-form" class="form-grid">
+            <div class="form-group">
+              <label for="nim">NIM</label>
+              <input type="text" id="nim" name="nim" placeholder="Contoh: 210101003" required />
+            </div>
+            <div class="form-group">
+              <label for="nama_mahasiswa">Nama Mahasiswa</label>
+              <input type="text" id="nama_mahasiswa" name="nama_mahasiswa" placeholder="Contoh: Budi Doremi" required />
+            </div>
+            <div class="form-group">
+              <label for="kode_mk">Kode Mata Kuliah</label>
+              <input type="text" id="kode_mk" name="kode_mk" placeholder="Contoh: IF405" required />
+            </div>
+            <div class="form-group">
+              <label for="mata_kuliah">Mata Kuliah</label>
+              <input type="text" id="mata_kuliah" name="mata_kuliah" placeholder="Contoh: Keamanan Jaringan" required />
+            </div>
+            <div class="form-group">
+              <label for="sks">SKS</label>
+              <input type="number" id="sks" name="sks" min="1" max="6" value="3" required />
+            </div>
+            <div class="form-group">
+              <label for="semester">Semester</label>
+              <input type="text" id="semester" name="semester" value="Ganjil 2026/2027" required />
+            </div>
+            <div class="form-group">
+              <label for="nilai_angka">Nilai Angka (0–100) <span id="grade-letter-preview" class="badge badge-info">Huruf: -</span></label>
+              <input type="number" id="nilai_angka" name="nilai_angka" min="0" max="100" step="0.5" placeholder="Contoh: 87" required />
+            </div>
+            <div class="form-group">
+              <label for="dosen">Dosen Pengampu</label>
+              <input type="text" id="dosen" name="dosen" placeholder="Contoh: Dr. Budi Santoso, M.Kom" required />
+            </div>
+            <div class="form-actions full-width">
+              <button type="submit" id="btn-submit-grade" class="btn btn-primary">⛏️ Simpan &amp; Mining Blok</button>
+            </div>
+          </form>
+          <div id="mining-result" class="info-box hidden"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header row-between">
+            <div>
+              <h2>Daftar Nilai Tercatat di Blockchain</h2>
+              <p class="muted">Klik hash untuk menyalin dan mengujinya di tab Verifikasi.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Blok</th>
+                  <th>Mahasiswa</th>
+                  <th>Mata Kuliah</th>
+                  <th>Nilai</th>
+                  <th>Hash Blok</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="grades-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Verifikasi Transkrip -->
+    <section id="tab-verify" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Verifikasi Keaslian Nilai / Transkrip</h2>
+          <p class="muted">Masukkan <strong>NIM</strong> mahasiswa (misal: <code>210101001</code>) atau <strong>Hash Blok</strong> untuk memverifikasi keaslian data terhadap rantai blockchain.</p>
+        </div>
+        <form id="verify-form" class="search-bar">
+          <input type="text" id="verify-input" placeholder="Masukkan NIM (cth: 210101001) atau Hash Blok..." required />
+          <button type="submit" class="btn btn-primary">🔍 Verifikasi Sekarang</button>
+        </form>
+        <div class="quick-chips">
+          <span>Coba cepat:</span>
+          <button type="button" class="chip" data-query="210101001">NIM: 210101001</button>
+          <button type="button" class="chip" data-query="210101002">NIM: 210101002</button>
+        </div>
+        <div id="verify-result" class="verify-result"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Blockchain Explorer -->
+    <section id="tab-explorer" class="tab-panel">
+      <div class="card">
+        <div class="card-header row-between">
+          <div>
+            <h2>Blockchain Explorer (Visualisasi Rantai Blok)</h2>
+            <p class="muted">Setiap blok menyimpan <code>previous_hash</code> dari blok sebelumnya sehingga membentuk rantai kriptografi yang saling mengunci.</p>
+          </div>
+          <button id="btn-reset-demo" class="btn btn-outline btn-sm">🔄 Reset Data Contoh</button>
+        </div>
+        <div id="chain-container" class="chain-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Simulasi Serangan (Tamper Demo) -->
+    <section id="tab-tamper" class="tab-panel">
+      <div class="two-col">
+        <div class="card border-danger">
+          <div class="card-header">
+            <h2>🛡️ Simulasi Serangan Manipulasi Nilai (Tampering)</h2>
+            <p class="muted">
+              Skenario: Seorang oknum berhasil mengakses file database (<code>blockchain.json</code>) dan mencoba mengubah nilai mahasiswa secara diam-diam tanpa melalui mekanisme konsensus/mining.
+            </p>
+          </div>
+          <form id="tamper-form" class="form-stack">
+            <div class="form-group">
+              <label for="tamper-block-select">Pilih Blok Nilai yang Ingin Dimanipulasi</label>
+              <select id="tamper-block-select" required></select>
+            </div>
+            <div class="form-group">
+              <label for="tamper-new-score">Ubah Nilai Angka Menjadi (0–100)</label>
+              <input type="number" id="tamper-new-score" min="0" max="100" value="98" required />
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-danger">⚠️ Jalankan Simulasi Manipulasi</button>
+              <button type="button" id="btn-restore-tab" class="btn btn-success">♻️ Pulihkan Data Asli</button>
+            </div>
+          </form>
+          <div id="tamper-result" class="info-box hidden"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Penjelasan Konsep Keamanan Informasi</h2>
+            <p class="muted">Poin-poin penting yang bisa kamu jelaskan saat presentasi tugas:</p>
+          </div>
+          <ul class="edu-list">
+            <li>
+              <strong>1. Cryptographic Hashing (SHA-256) &amp; Avalanche Effect:</strong>
+              Mengubah 1 angka saja pada nilai (misal 62 → 98) akan menghasilkan hash SHA-256 yang berubah total sehingga tidak cocok lagi dengan hash tersimpan.
+            </li>
+            <li>
+              <strong>2. Hash Chaining (<code>previous_hash</code>):</strong>
+              Setiap blok merujuk pada hash blok sebelumnya. Jika Blok #2 diubah, maka Blok #3 dan seterusnya ikut menjadi <em>Invalid</em> (efek berantai).
+            </li>
+            <li>
+              <strong>3. Proof of Work (<code>nonce</code>):</strong>
+              Menambah biaya komputasi saat membuat blok sehingga penyerang tidak mudah menghitung ulang seluruh rantai blok secara instan.
+            </li>
+            <li>
+              <strong>4. Data Integrity &amp; Auditability:</strong>
+              Setiap perubahan ilegal langsung terdeteksi secara otomatis, menjamin keutuhan (<em>Integrity</em>) dan transparansi nilai akademik.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      ChainGrade — Prototype Tugas Keamanan Informasi (Custom Blockchain: SHA-256 + Hash Chaining + Proof of Work)
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
