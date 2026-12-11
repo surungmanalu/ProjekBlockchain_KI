@@ -1,5 +1,9 @@
-from flask import Flask, jsonify, render_template, request
+import os
+from flask import Flask, jsonify, render_template, request, send_from_directory
 from blockchain import GradeBlockchain
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+FRONTEND_DIST = os.path.join(BASE_DIR, "frontend", "dist")
 
 app = Flask(__name__)
 bc = GradeBlockchain(difficulty=3)
@@ -7,7 +11,21 @@ bc = GradeBlockchain(difficulty=3)
 
 @app.route("/")
 def index():
+    if os.path.exists(os.path.join(FRONTEND_DIST, "index.html")):
+        return send_from_directory(FRONTEND_DIST, "index.html")
     return render_template("index.html")
+
+
+@app.route("/assets/<path:filename>")
+def frontend_assets(filename):
+    return send_from_directory(os.path.join(FRONTEND_DIST, "assets"), filename)
+
+
+@app.route("/favicon.svg")
+def frontend_favicon():
+    if os.path.exists(os.path.join(FRONTEND_DIST, "favicon.svg")):
+        return send_from_directory(FRONTEND_DIST, "favicon.svg")
+    return ("", 204)
 
 
 @app.route("/api/chain", methods=["GET"])

@@ -10,16 +10,12 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
 </head>
 <body>
-  <!-- Ambient Glassmorphism Background Orbs -->
-  <div class="bg-orbs" aria-hidden="true">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
-  </div>
   <header class="topbar">
     <div class="container topbar-inner">
       <div class="brand">
-        <div class="brand-icon">⛓️</div>
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </div>
         <div>
           <h1>ChainGrade</h1>
           <p>Sistem Pencatatan &amp; Verifikasi Nilai Mahasiswa Berbasis Blockchain</p>
@@ -28,7 +24,7 @@
       <div class="topbar-actions">
         <span id="global-status-pill" class="status-pill status-valid">Memuat status...</span>
         <button id="btn-validate-top" class="btn btn-outline btn-sm" title="Validasi ulang seluruh rantai">
-          🔍 Validasi Rantai
+          Validasi Rantai
         </button>
       </div>
     </div>
@@ -70,10 +66,10 @@
 
     <!-- Navigation Tabs -->
     <nav class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="tab-grades">📝 Input &amp; Daftar Nilai</button>
-      <button class="tab-btn" data-tab="tab-verify">✅ Verifikasi Transkrip</button>
-      <button class="tab-btn" data-tab="tab-explorer">⛓️ Blockchain Explorer</button>
-      <button class="tab-btn" data-tab="tab-tamper">🛡️ Simulasi Serangan (Demo)</button>
+      <button class="tab-btn active" data-tab="tab-grades">Input &amp; Daftar Nilai</button>
+      <button class="tab-btn" data-tab="tab-verify">Verifikasi Transkrip</button>
+      <button class="tab-btn" data-tab="tab-explorer">Blockchain Explorer</button>
+      <button class="tab-btn" data-tab="tab-tamper">Simulasi Serangan</button>
     </nav>
 
     <!-- Toast Notification -->
@@ -121,7 +117,7 @@
               <input type="text" id="dosen" name="dosen" placeholder="Contoh: Dr. Budi Santoso, M.Kom" required />
             </div>
             <div class="form-actions full-width">
-              <button type="submit" id="btn-submit-grade" class="btn btn-primary">⛏️ Simpan &amp; Mining Blok</button>
+              <button type="submit" id="btn-submit-grade" class="btn btn-primary">Simpan &amp; Mining Blok</button>
             </div>
           </form>
           <div id="mining-result" class="info-box hidden"></div>
