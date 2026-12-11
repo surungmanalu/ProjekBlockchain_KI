@@ -167,8 +167,6 @@ export default function App() {
           validation={validation}
           theme={theme}
           onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
-          desktopSidebarOpen={desktopSidebarOpen}
-          onToggleDesktopSidebar={() => setDesktopSidebarOpen((prev) => !prev)}
           isValidating={isValidating}
           isRestoring={isRestoring}
           onValidate={() => void loadChain(true)}

@@ -2,8 +2,6 @@ import {
   ChevronRight,
   Menu,
   Moon,
-  PanelLeftClose,
-  PanelLeftOpen,
   RefreshCw,
   RotateCcw,
   Sun,
@@ -15,8 +13,6 @@ interface TopbarProps {
   validation: ChainValidation | null;
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
-  desktopSidebarOpen: boolean;
-  onToggleDesktopSidebar: () => void;
   isValidating: boolean;
   isRestoring: boolean;
   onValidate: () => void;
@@ -36,8 +32,6 @@ export function Topbar({
   validation,
   theme,
   onToggleTheme,
-  desktopSidebarOpen,
-  onToggleDesktopSidebar,
   isValidating,
   isRestoring,
   onValidate,
@@ -51,7 +45,7 @@ export function Topbar({
       className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-[var(--border-subtle)] px-4 backdrop-blur-md sm:px-6 lg:px-8"
       style={{ backgroundColor: 'var(--bg-topbar)' }}
     >
-      {/* Left: Sidebar Toggle + Breadcrumb */}
+      {/* Left: Mobile Menu + Breadcrumb */}
       <div className="flex items-center gap-2.5 min-w-0">
         <button
           type="button"
@@ -60,20 +54,6 @@ export function Topbar({
           aria-label="Buka menu navigasi"
         >
           <Menu className="h-4 w-4" />
-        </button>
-
-        <button
-          type="button"
-          onClick={onToggleDesktopSidebar}
-          title={desktopSidebarOpen ? 'Tutup sidebar (Ctrl+B)' : 'Buka sidebar (Ctrl+B)'}
-          aria-label={desktopSidebarOpen ? 'Tutup sidebar' : 'Buka sidebar'}
-          className="btn-tactile hidden lg:inline-flex h-8 w-8 items-center justify-center rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] cursor-pointer"
-        >
-          {desktopSidebarOpen ? (
-            <PanelLeftClose className="h-4 w-4" strokeWidth={1.75} />
-          ) : (
-            <PanelLeftOpen className="h-4 w-4" strokeWidth={1.75} />
-          )}
         </button>
 
         <div className="flex items-center gap-1.5 text-[13px] min-w-0">

@@ -4,6 +4,7 @@ import {
   LayoutGrid,
   Link2,
   PanelLeftClose,
+  PanelLeftOpen,
   RotateCcw,
   ShieldAlert,
   X,
@@ -233,6 +234,15 @@ export function Sidebar({
         <div className={`border-t border-[var(--border-subtle)] ${collapsed ? 'p-2 space-y-2' : 'p-3 space-y-2.5'}`}>
           {collapsed ? (
             <>
+              <button
+                type="button"
+                onClick={onToggleDesktop}
+                title="Buka sidebar (Ctrl+B)"
+                aria-label="Buka sidebar"
+                className="btn-tactile btn-secondary flex h-8 w-full items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+              >
+                <PanelLeftOpen className="h-3.5 w-3.5" strokeWidth={1.75} />
+              </button>
               <div
                 title={
                   isValid
